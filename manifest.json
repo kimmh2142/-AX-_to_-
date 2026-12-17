@@ -1,0 +1,8 @@
+{
+  "name": "씰룩 마을",
+  "short_name": "씰룩",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#1459d4"
+}
