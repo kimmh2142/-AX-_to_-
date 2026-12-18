@@ -161,21 +161,42 @@ const friends = [
   ["다크서클범", "밤하늘을 좋아해요"],
   ["생선범", "물고기와 단짝이에요"],
 ];
+/* 광장 = 피피티 10장: 게시판의 '이번 주 태그 친구들' + 바다 친구 카드.
+   인사·조개 반응은 극장(13장)에서만 써요. */
+const tagFriends = [
+  ["모카", "#0211", "느긋한 햇살 낮잠러", "어제 같이 씰룩관을 봤어요", "#B48A6A"],
+  ["설기", "#0298", "수줍은 창밖 관찰자", "같은 신중형 이웃이에요", "#D9D3C4"],
+  ["까미", "#0105", "밤의 우다다 라이벌", "이번 주 극장 옆자리 이웃", "#3D3D46"],
+  ["치즈", "#0333", "간식 앞 직진 대장", "같은 날 태그를 받았어요", "#F7C46C"],
+  ["루나", "#0276", "조용한 꾹꾹이 장인", "프리미어 상영회에 함께 왔어요", "#9FA9BA"],
+  ["호두", "#0189", "호기심 많은 상자 탐험가", "놀이관 단골 이웃", "#9A7458"],
+];
 function plaza() {
   $("#view").innerHTML =
-    heading("마을 광장", "SEALOOK FRIENDS") +
-    `<div class="neighbors">${friends
-      .map(([name, bio], i) =>
+    heading("마을 광장", "TAG FRIENDS") +
+    `<section class="board"><div class="row"><h3>📋 이번 주 태그 친구들</h3><small>${tagFriends.length}명</small></div>
+ <p class="sub">직접 채팅은 없어요. 같은 마을 이웃으로 함께 지내요.</p>
+ <div class="tagFriends">${tagFriends
+      .map(([name, tag, trait, rel, color]) =>
         S.blocked.includes(name)
           ? ""
-          : `<section><div class="face" role="img" aria-label="${name}" style="background-image:url('${media("friends.png")}');background-position:${(i % 3) * 50}% ${i < 3 ? 0 : 100}%"></div><h3>${name}</h3><small>${bio}</small>
- <div class="row"><button aria-label="인사" onclick="social('HELLO','${name}')">👋 인사</button><button aria-label="조개" onclick="social('GIFT','${name}')">🐚 조개</button></div>
- <div class="row"><button onclick="social('REPORT','${name}')">신고</button><button onclick="social('BLOCK','${name}')">차단</button></div></section>`,
+          : `<article><span class="ava" style="background:${color}">${icon("paw-print")}</span><div><b>${name} <small>${tag}</small></b><p>${trait}</p><em>${rel}</em></div><button class="more" aria-label="${name} 신고·차단" onclick="friendMenu('${name}')">⋯</button></article>`,
       )
-      .join(
-        "",
-      )}</div><small>참고 이미지로 만든 시연 이웃이에요. 일부 이름은 마을 별명이에요.</small>
- ${S.blocked.length ? '<button class="wide" onclick="S.blocked=[];save();plaza()">차단 해제</button>' : ""}`;
+      .join("")}</div></section>
+ <div class="row title"><h3>바다 친구 카드</h3><small>광장 벤치의 씰룩 친구들</small></div>
+ <div class="neighbors seaCards">${friends
+      .map(
+        ([name, bio], i) =>
+          `<section><div class="face" role="img" aria-label="${name}" style="background-image:url('${media("friends.png")}');background-position:${(i % 3) * 50}% ${i < 3 ? 0 : 100}%"></div><h3>${name}</h3><small>${bio}</small></section>`,
+      )
+      .join("")}</div><small>참고 이미지로 만든 시연 이웃이에요. 일부 이름은 마을 별명이에요.</small>
+ ${S.blocked.length ? '<button class="wide" onclick="S.blocked=[];save();plaza()">숨긴 이웃 다시 보기</button>' : ""}`;
+}
+function friendMenu(name) {
+  popup(
+    name + " 이웃",
+    `<p>불편한 이웃은 숨기거나 신고할 수 있어요.</p><div class="row"><button onclick="closePop();social('REPORT','${name}')">신고</button><button onclick="closePop();social('BLOCK','${name}')">숨기기</button></div>`,
+  );
 }
 const clinics = [
   [

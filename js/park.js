@@ -13,9 +13,9 @@ const shortcuts = [
   ["house", "우리 집", "house"],
 ];
 const menu = [
-  ["home", "홈", "house"],
+  ["explore", "둘러보기", "sparkles"],
   shortcuts[1],
-  ["park", "마을 지도", "map-pin"],
+  ["home", "씰룩 마을", "map-pin"],
   shortcuts[4],
   ["house", "마이", "circle-user-round"],
 ];
@@ -40,7 +40,7 @@ function updateStatus() {
       displayTime(S.seconds) +
       " / 15:00";
 }
-function home() {
+function explore() {
   $("#view").innerHTML = `<div class="hero scene">
  <video id="intro" playsinline muted autoplay preload="metadata" poster="${media("poster.jpg")}"><source src="${media("intro.mp4")}" type="video/mp4"><source src="${media("intro.webm")}" type="video/webm"></video>
  <div class="overlay"><div><small>SEALOOK ON</small><h2>우리 아이의 작은 모험</h2></div>
@@ -50,7 +50,7 @@ function home() {
  ${catMenu()}<button class="brief" onclick="go('report')"><span>${icon("paw-print")}</span><div><small>${esc(S.name)}의 하루 · Lv.${1 + Math.floor(S.rounds.length / 3)}</small><b id="today"></b></div>${icon("chevron-right")}</button>
  <div class="row title"><h3>오늘의 씰룩샵 <small>광고</small></h3><button onclick="go('shop')">전체 보기 ›</button></div>
  ${banner("home")}
- <div class="row title"><h3>마을 둘러보기</h3><button onclick="go('park')">지도 열기 ›</button></div>
+ <div class="row title"><h3>마을 둘러보기</h3><button onclick="go('home')">지도 열기 ›</button></div>
  <div class="stories">${[
    ["fit", 1, "20초 빔 놀이"],
    ["theater", 52, "우리 집 극장"],
@@ -92,25 +92,52 @@ function sound() {
   $("#sound").innerHTML = icon(v.muted ? "volume-x" : "volume-2");
   if (!v.muted && v.paused) motion();
 }
-function park() {
+/* 씰룩 마을 = 메인 화면. 지도 번호는 피피티 10장과 같은 순서이고,
+   번호 원 위치는 지도 그림(art46, 1920×1080) 속 빨간 번호에 맞춘 % 좌표예요. */
+const villagePins = [
+  ["gate", "입구", 39.6, 78.7],
+  ["house", "우리 집", 56.8, 37.0],
+  ["theater", "극장", 62.5, 60.2],
+  ["plaza", "광장", 50.5, 48.1],
+  ["shop", "상점", 29.7, 51.9],
+  ["rest", "쉼터", 37.5, 37.0],
+  ["star", "별빛 언덕", 50.5, 14.4],
+];
+function home() {
   $("#view").innerHTML =
-    heading("마을 지도", "VILLAGE MAP") +
-    `<div class="island"><img src="${art(46)}" alt="SEALOOK ON 전경">${[
-      ["gate", "입구", 43, 83],
-      ["house", "우리 집", 26, 48],
-      ["theater", "극장", 22, 23],
-      ["shop", "상점", 77, 62],
-      ["plaza", "광장", 52, 43],
-      ["rest", "쉼터", 74, 28],
-      ["star", "별빛 언덕", 52, 12],
-    ]
+    heading("씰룩 마을", "SEALOOK VILLAGE  /  " + S.tag) +
+    `<div class="vmap" id="vmap"><div class="vmap-in"><img src="${art(46)}" alt="씰룩 마을 전경">${villagePins
       .map(
-        ([k, t, x, y]) =>
-          `<button style="left:${x}%;top:${y}%" onclick="go('${k}')">${t}${k === "star" && !S.star ? " 🔒" : ""}</button>`,
+        ([k, t, x, y], i) =>
+          `<button class="pin" style="left:${x}%;top:${y}%" onclick="go('${k}')"><b>${i + 1}</b>${t}${k === "star" && !S.star ? " 🔒" : ""}</button>`,
       )
-      .join(
-        "",
-      )}</div><p>가고 싶은 곳을 눌러 보세요. 별빛 언덕은 쉼터에서 보호자가 동의하면 열려요.</p><button class="wide primary" onclick="go('gate')">마을 입구 · 태그 등록</button>`;
+      .join("")}</div></div>
+ <button class="wide primary walk3d" onclick="enter3d('village3d')">${icon("paw-print")} 3D 마을로 걸어 들어가기</button>
+ <p class="vhint">번호를 눌러 장소로 가거나, 3D 마을에서 ${esc(S.name)}와 직접 걸어 보세요. 지도는 좌우로 밀 수 있어요.</p>
+ <button class="brief" onclick="go('report')"><span>${icon("paw-print")}</span><div><small>${esc(S.name)}의 하루 · Lv.${1 + Math.floor(S.rounds.length / 3)}</small><b id="today"></b></div>${icon("chevron-right")}</button>
+ <div class="row vrow"><button onclick="showVillageDemo()">▶ 마을 시연 <small>1:44</small></button><button onclick="go('gate')">마을 입구 · 태그 등록 ›</button></div>`;
+  const m = $("#vmap");
+  m.scrollLeft = (m.scrollWidth - m.clientWidth) / 2;
+  updateStatus();
+}
+function park() {
+  home();
+}
+/* 3D 씰룩 마을(김민희 버전)을 village/ 폴더에서 전체 화면으로 열어요 */
+function enter3d(hash) {
+  const box = document.createElement("div");
+  box.className = "v3dOverlay";
+  box.innerHTML = `<iframe src="village/index.html#${hash}" title="3D 씰룩 마을" allow="autoplay; fullscreen"></iframe><button class="v3dClose" aria-label="SEALOOK ON으로 돌아가기">✕ 닫기</button>`;
+  box.querySelector("button").onclick = () => box.remove();
+  document.body.append(box);
+}
+function showVillageDemo() {
+  popup(
+    "씰룩 마을 시연",
+    `<video id="villageFilm" controls playsinline preload="metadata" src="${media("villageDemo.mp4")}" style="width:100%;border-radius:14px;max-height:70vh;background:#000"></video>
+ <p><small>입구 → 극장 → 상점 → 우리 집 → 영상 남기기 → 스티커 공유까지 한 번에 보여 줘요.</small></p>`,
+  );
+  $("#villageFilm").play().catch(() => {});
 }
 let adObserver,
   shopFilter = "추천";

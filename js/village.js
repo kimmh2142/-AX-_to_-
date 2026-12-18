@@ -25,6 +25,7 @@ function go(p) {
     feed,
     studio,
     home,
+    explore,
     house,
     fit,
     report,
