@@ -41,3 +41,12 @@ body.vid .vidPressed{transform:scale(.96);transition:transform .12s}
 .vidClip p{margin:0 0 10px;color:#536d92;font-size:13px}
 .vidClip .primary{padding:0 14px;height:40px}
 .vidGlow{box-shadow:0 0 0 3px #2378ed59,0 8px 24px #1459d433;transition:box-shadow .4s}
+/* 2차: '보리의 하루' 카드는 영상에서 빼고, 생애주기 화면은 가볍게 슬라이드 */
+body.vid .brief{display:none}
+body.vid #view.vidSlide{animation:vidSlide .32s cubic-bezier(.3,.7,.2,1) both}
+@keyframes vidSlide{from{transform:translateX(28px);opacity:.25}to{transform:none;opacity:1}}
+/* 병원 찾기: 예시 이름만, 평점·주소·전화는 흐림 */
+body.vid .clinic b,body.vid .clinic small{filter:blur(5px)}
+/* 마지막 홈 위 작은 알림 */
+.vidNote{position:fixed;z-index:9600;left:50%;top:calc(var(--vidTop,56px) + 10px);transform:translateX(-50%);margin:0;padding:11px 16px;width:max-content;max-width:88%;color:#163e43;background:#fff;border-radius:14px;font-weight:800;font-size:14px;box-shadow:0 6px 20px #00194d33;animation:vidDrop .4s cubic-bezier(.3,.7,.2,1) both}
+@keyframes vidDrop{from{transform:translate(-50%,-14px);opacity:0}to{transform:translateX(-50%);opacity:1}}
