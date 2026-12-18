@@ -8,7 +8,7 @@ const VID = {
   welcome: { look: 2600, tap: 400 },                       // 01 홈(지도) → '마을 입구 · 태그 등록' 탭 (+ 3D 준비 확인)
   cinema: { sheet: 1300, chosen: 900, toast: 1800 },       // 04 3D 위 앱 극장 패널 → 집 TV로 재생
   share: { album: 900 },                                   // 09 3D → 앱 앨범 → 공유
-  life: { open: 350, studio: 1550, fortune: 1550, feed: 1550, vet: 2700 },   // 10 생애주기 4화면 (각 약 2~2.5초)
+  life: { open: 350, fortune: 1950, feed: 1950, vet: 2900 },   // 10 생애주기 3화면 (사주·급여량·시니어/병원, 각 약 2.5초)
   end: 3000,                                               // 11 홈 + 알림
   beam: { fit: 800, pick: 600, send: 600, toast: 500 }     // 확장: 빔 놀이 앱 쪽
 };
@@ -135,7 +135,7 @@ function albumWithClip(rec) {
   });
 }
 
-/* ---- 10: 생애주기 기능 (준호 앱 화면 4개, 바뀔 때 가볍게 슬라이드) ---- */
+/* ---- 10: 생애주기 기능 (준호 앱 화면 3개, 바뀔 때 가볍게 슬라이드) ---- */
 window.__vidSubs = [];
 function vsub(n) {
   window.__vidSubs.push({ sub: n, t: Date.now() / 1000 });
@@ -158,25 +158,8 @@ function dropPromos() {
 }
 async function lifeCycle(rec) {
   const L = VID.life;
-  /* 1) 포토 스튜디오: 우리 아이 사진(방금 남긴 보리 장면) 합성 결과 */
+  /* 1) 고양이 사주 (재미로) — 포토 스튜디오는 3차에서 뺌 */
   vsub(1);
-  theme = 1;
-  go("studio");
-  slideIn();
-  const pet = rec && rec.thumb ? await loadImage(rec.thumb).catch(() => null) : null;
-  await until(() => sceneImage, 1500);
-  await vsleep(L.open);
-  tapOn([...$("#view").querySelectorAll("button")].find((b) => /사진 넣기/.test(b.textContent)));
-  await vsleep(250);
-  if (pet && $("#photo5")) {
-    petImage = pet;
-    $("#pos0").value = 120;
-    $("#pos2").value = -15;
-    paint();
-  }
-  await vsleep(L.studio);
-  /* 2) 고양이 사주 (재미로) */
-  vsub(2);
   go("fortune");
   slideIn();
   $("#birth").value = "2021-03-17";
@@ -187,8 +170,8 @@ async function lifeCycle(rec) {
   $("#bday").requestSubmit();
   dropPromos();
   await vsleep(L.fortune);
-  /* 3) 급여량 계산 (참고용) */
-  vsub(3);
+  /* 2) 급여량 계산 (참고용) */
+  vsub(2);
   go("feed");
   slideIn();
   $("#kg").value = "4.2";
@@ -199,8 +182,8 @@ async function lifeCycle(rec) {
   $("#food").requestSubmit();
   dropPromos();
   await vsleep(L.feed);
-  /* 4) 시니어 모드 · 병원 찾기 (병원은 예시 이름, 평점·주소·전화는 흐림) */
-  vsub(4);
+  /* 3) 시니어 모드 · 병원 찾기 (병원은 예시 이름, 평점·주소·전화는 흐림) */
+  vsub(3);
   S.senior = true;
   go("rest");
   slideIn();
@@ -230,6 +213,7 @@ async function demoVideo() {
   await new Promise((r) => whenSmooth(fr, r));
   await until(() => fr.contentWindow.__v3dVideo && fr.contentWindow.__v3dVideo.ready());
   await v3("prepare", { fresh: true });
+  warmVillage(preloaded); // 장면 준비 뒤 한 번 더 미리 그려 둠 (들어가는 전환이 끊기지 않게)
   await vsleep(1200);
   measureInsets();
   window.scrollTo(0, 0);
@@ -293,7 +277,7 @@ async function demoVideo() {
   showKeep();
   await v3("share");
 
-  /* 10 LIFE CYCLE [앱: 포토 스튜디오 → 사주 → 급여량 → 시니어·병원 찾기] */
+  /* 10 LIFE CYCLE [앱: 사주 → 급여량 → 시니어·병원 찾기] */
   vmark(10);
   hideKeep();
   await lifeCycle(rec);
@@ -330,6 +314,7 @@ async function demoBeam() {
   await until(() => fr.contentWindow.__v3dVideo && fr.contentWindow.__v3dVideo.ready());
   await v3("prepare", { noWarm: true });
   await v3("beamPrepare");
+  warmVillage(preloaded);
   await vsleep(1200);
   measureInsets();
   window.__vidReady = true;
