@@ -20,7 +20,7 @@ try {
 } catch {}
 const S = {
   id: uid(),
-  name: "두부",
+  name: "보리",
   tag: "#0317",
   quiz: [4, 5, 2, 3, 4],
   counts: [0, 0, 0, 0, 0],
@@ -38,6 +38,7 @@ const S = {
   url: "",
   ...saved,
 };
+if (S.name === "두부") S.name = "보리"; // 3D 마을과 같은 이름으로 (예전 저장값 정리)
 let timerToast;
 function toast(msg) {
   let output = $("#toast");
