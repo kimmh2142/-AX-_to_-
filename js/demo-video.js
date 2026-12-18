@@ -8,7 +8,7 @@ const VID = {
   welcome: { look: 2600, tap: 400 },                       // 01 홈(지도) → '마을 입구 · 태그 등록' 탭 (+ 3D 준비 확인)
   cinema: { sheet: 1300, chosen: 900, toast: 1800 },       // 04 3D 위 앱 극장 패널 → 집 TV로 재생
   share: { album: 900 },                                   // 09 3D → 앱 앨범 → 공유
-  life: { open: 550, studio: 1300, fortune: 1300, feed: 1300, vet: 2300 },   // 10 생애주기 4화면 (각 약 2~2.5초)
+  life: { open: 350, studio: 1550, fortune: 1550, feed: 1550, vet: 2700 },   // 10 생애주기 4화면 (각 약 2~2.5초)
   end: 3000,                                               // 11 홈 + 알림
   beam: { fit: 800, pick: 600, send: 600, toast: 500 }     // 확장: 빔 놀이 앱 쪽
 };

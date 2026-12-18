@@ -48,5 +48,5 @@ body.vid #view.vidSlide{animation:vidSlide .32s cubic-bezier(.3,.7,.2,1) both}
 /* 병원 찾기: 예시 이름만, 평점·주소·전화는 흐림 */
 body.vid .clinic b,body.vid .clinic small{filter:blur(5px)}
 /* 마지막 홈 위 작은 알림 */
-.vidNote{position:fixed;z-index:9600;left:50%;top:calc(var(--vidTop,56px) + 10px);transform:translateX(-50%);margin:0;padding:11px 16px;width:max-content;max-width:88%;color:#163e43;background:#fff;border-radius:14px;font-weight:800;font-size:14px;box-shadow:0 6px 20px #00194d33;animation:vidDrop .4s cubic-bezier(.3,.7,.2,1) both}
+.vidNote{position:fixed;z-index:9600;left:50%;top:calc(var(--vidTop,56px) + 70px);transform:translateX(-50%);margin:0;padding:11px 16px;width:max-content;max-width:88%;color:#163e43;background:#fff;border-radius:14px;font-weight:800;font-size:14px;box-shadow:0 6px 20px #00194d33;animation:vidDrop .4s cubic-bezier(.3,.7,.2,1) both}
 @keyframes vidDrop{from{transform:translate(-50%,-14px);opacity:0}to{transform:translateX(-50%);opacity:1}}
