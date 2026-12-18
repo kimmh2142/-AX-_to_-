@@ -35,6 +35,18 @@ function preloadVillage(hash) {
   box.setAttribute("aria-hidden", "true");
   box.innerHTML = `<iframe src="${VILLAGE_URL}${hash || ""}" title="3D 씰룩 마을" allow="autoplay; fullscreen" tabindex="-1"></iframe>`;
   document.body.append(box);
+  whenSmooth(box.querySelector("iframe"), () => warmVillage(box));
+}
+/* 3D 화면을 처음 화면에 그릴 때(GPU) 0.4~0.9초 멈춰서, 들어가는 전환이 끊겼음 → 미리 불러 둔 뒤 거의 투명하게 0.6초 한 번 그려 둠
+   (눈에 안 보이고 누를 수도 없음, 들어가기를 누르기 전이면 그대로 원래 상태로) */
+function warmVillage(box) {
+  if (box !== preloaded || !box.classList.contains("waiting")) return;
+  box.style.clipPath = "none";
+  box.style.opacity = "0.01";
+  setTimeout(() => {
+    box.style.clipPath = "";
+    box.style.opacity = "";
+  }, 600);
 }
 /* 같은 주소의 iframe 은 이 화면과 같은 스레드에서 돌아서, 3D 를 처음 준비하는 동안엔 이 화면도 멈춤.
    → 3D 가 그려지기 시작하고, 이 화면도 다시 부드럽게(연속 8프레임 < 40ms) 그려질 때 전환을 시작 (멈춘 사이에 전환이 지나가 버리지 않게) */
@@ -59,6 +71,7 @@ function enterVillage(hash) {
   preloadVillage();
   const box = (villageBox = preloaded);
   preloaded = null;
+  box.style.clipPath = box.style.opacity = ""; // 미리 그려 두는 중이었으면 바로 원래대로
   box.removeAttribute("aria-hidden");
   const frame = box.querySelector("iframe");
   frame.removeAttribute("tabindex");

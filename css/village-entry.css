@@ -2,7 +2,7 @@
 .walk3d .isle{font-size:19px;line-height:1}
 #phone{transition:transform 1.5s cubic-bezier(.65,0,.35,1),filter 1.5s cubic-bezier(.65,0,.35,1)}
 #phone.v3dReady{transform:scale(1.06)}
-#phone.v3dZoom{transform:scale(1.6);filter:blur(3px) brightness(1.04)}
+#phone.v3dZoom{transform:scale(1.6);filter:brightness(1.04)}   /* blur 는 앱 화면 전체를 매 프레임 다시 그려서 들어가는 전환이 끊겼음(발표 영상 3차) → 뺌 */
 .v3dOverlay{position:fixed;inset:0;z-index:9000;display:flex;justify-content:center;background:transparent;clip-path:circle(75% at 50% 50%)}
 .v3dOverlay iframe{width:100%;max-width:440px;height:100dvh;border:0;display:block;background:#fff;transform-origin:50% 50%}
 .v3dOverlay.waiting{clip-path:circle(0% at 50% 50%);pointer-events:none}
