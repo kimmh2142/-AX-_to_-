@@ -5,6 +5,7 @@
 import * as THREE from '../../lib/three/three.module.min.js';
 import { buildIsland, groundY, colliders, skyTexture, WALK_R } from './world.js';
 import { makeCat, animateCat, applyLook, setPose } from './characters.js';
+import { C } from './palette3d.js';
 
 const route = () => location.hash.replace('#', '');
 /* 디자인 통일 2: 준호 앱(SEALOOK ON)에서 들어왔을 때 (?from=on)
@@ -48,6 +49,7 @@ function buildDom() {
   el.className = 'v3d'; el.id = 'v3d'; el.hidden = true;
   el.innerHTML =
     '<canvas tabindex="0" aria-label="3D 씰룩 마을"></canvas>' +
+    '<div class="v3d-sky" aria-hidden="true"></div><div class="v3d-vig" aria-hidden="true"></div>' +                // 디자인 통일 3: 화면 위 하늘·오로라 (카메라가 내려다봐서 3D 하늘이 안 보이는 자리)
     '<div class="v3d-labels" data-for="village"></div>' +
     '<div class="v3d-me"></div>' +
     '<div class="v3d-top"><button class="v3d-back" type="button">← 지도</button><b>3D 씰룩 마을</b><span class="v3d-tip">탭한 곳으로 걸어가요</span></div>' +
@@ -118,10 +120,10 @@ function init() {
   const camera = new THREE.PerspectiveCamera(52, 390 / 844, 0.1, 300);
 
   /* 보리: 주황 고양이 + 청록 목도리 (모든 장면에서 같은 보리) */
-  const bori = makeCat({ body: '#f4a450', belly: '#fff3e2', stripe: '#d9772f', scarf: '#2fb5ad', ownEyes: true });
+  const bori = makeCat({ body: C('bori-body'), belly: C('bori-belly'), stripe: C('bori-stripe'), scarf: C('bori-scarf'), ownEyes: true });
 
   /* 탭한 곳 표시 */
-  const marker = new THREE.Mesh(new THREE.RingGeometry(0.35, 0.55, 28), new THREE.MeshBasicMaterial({ color: '#ff8f7d', transparent: true, opacity: 0.001 }));
+  const marker = new THREE.Mesh(new THREE.RingGeometry(0.35, 0.55, 28), new THREE.MeshBasicMaterial({ color: C('tap-marker'), transparent: true, opacity: 0.001 }));
   marker.rotation.x = -Math.PI / 2;
 
   V = {
@@ -134,7 +136,9 @@ function init() {
   window.__v3d = V;                        // 점검·녹화 확인용 (콘솔에서 상태 보기)
   if (FROM_APP) {
     document.body.classList.add('sl-app');
-    if (!IN_FRAME) { el.classList.add('sl-iris-in'); irisCap('씰룩 마을로 들어가는 중…'); setTimeout(() => el.classList.remove('sl-iris-in'), 1600); }
+    if (!IN_FRAME) { el.classList.add('sl-iris-in'); irisCap('씰룩 마을로 들어가는 중…'); setTimeout(() => el.classList.remove('sl-iris-in'), 1600); V.introPending = true; }
+    /* 앱 화면 안(iframe)에서는 앱이 원형 전환을 시작할 때 알려 줌 → 그때 위에서 광장으로 내려옴 */
+    window.addEventListener('message', e => { if (e.origin === location.origin && e.data && e.data.sealook === 'iris') introCam(); });
   }
   applyLook(bori, V.look);
   buildBoriTag();
@@ -153,9 +157,9 @@ function init() {
 function buildVillage() {
   const scene = new THREE.Scene();
   scene.background = skyTexture();
-  scene.fog = new THREE.Fog('#ffeef3', 55, 120);
-  scene.add(new THREE.HemisphereLight('#e4f4ff', '#f3e2c4', 1.6));
-  const sun = new THREE.DirectionalLight('#fff0dc', 2.4);
+  scene.fog = new THREE.Fog(C('fog'), 32, 105);                // 디자인 통일 3: 멀수록 하늘색으로 옅어짐 (전: 55~120)
+  scene.add(new THREE.HemisphereLight(C('light-sky'), C('light-ground'), 1.85));   // 푸른 보조광 (전: 밝은 하늘색 1.6)
+  const sun = new THREE.DirectionalLight(C('sun'), 2.4);
   sun.position.set(14, 26, 12);
   sun.castShadow = true;
   sun.shadow.mapSize.set(1024, 1024);
@@ -234,6 +238,31 @@ export function switchTo(id, r) {
   if (ctx.onEnter) ctx.onEnter(r);
   snap();
   V.shadowFrames = 3;
+  /* 앱에서 들어올 때: 위쪽 시점에서 한 번 미리 그려 둠 → 내려오는 카메라가 처음 보는 물체 준비(셰이더·텍스처)로 멈추지 않게 (미리 불러 둘 때 숨은 채로) */
+  if (FROM_APP && id === 'village' && !V.introWarm) {
+    V.introWarm = true;
+    V.camera.position.copy(INTRO_FROM); V.camera.lookAt(INTRO_LOOK);
+    V.renderer.compile(ctx.scene, V.camera); V.renderer.render(ctx.scene, V.camera);
+    snap();
+  }
+  if (V.introPending && id === 'village') { V.introPending = false; introCam(); }
+}
+
+/* 들어가는 카메라 (디자인 통일 3-5): 지도 일러스트처럼 높고 비스듬한 시점에서 시작해 1.5초 동안 광장 쪽 평소 시점으로 내려옴.
+   마을 장면에서만, 보리·자막·자동 재생 시간은 건드리지 않음(카메라만) */
+const INTRO_FROM = new THREE.Vector3(0, 34, 30), INTRO_LOOK = new THREE.Vector3(0, 0, -2);
+export function introCam(ms = 1500) {
+  if (!V.S || V.S.def.id !== 'village') return;
+  let el = 0;                                   // 실제로 그린 프레임 시간만 셈 (셰이더 준비로 멈춘 프레임은 1/30초까지만)
+  const fn = dt => {
+    if (dt > 0) el += Math.min(dt, 1 / 30) * 1000;     // 첫 프레임 dt 가 음수일 수 있음
+    const k = Math.min(1, el / ms), e = k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
+    camGoal(goalPos, goalLook);
+    V.camPos.lerpVectors(INTRO_FROM, goalPos, e); V.camLook.lerpVectors(INTRO_LOOK, goalLook, e);
+    V.camera.position.copy(V.camPos); V.camera.lookAt(V.camLook);
+    if (k >= 1 && V.camOverride === fn) V.camOverride = null;
+  };
+  V.camOverride = fn; fn();
 }
 /* 보리·카메라를 지금 자리로 바로 맞춤 (장면 열 때) */
 export function snap() {

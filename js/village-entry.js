@@ -74,6 +74,7 @@ function enterVillage(hash) {
   $("#phone").classList.add("v3dReady");
   whenSmooth(frame, () => {
     box.classList.replace("waiting", "opening");
+    try { frame.contentWindow.postMessage({ sealook: "iris" }, location.origin); } catch {}   // 3D 마을: 위에서 광장으로 내려오는 카메라 시작
     zoomPhone(true);
     setTimeout(() => {
       box.classList.remove("opening");
