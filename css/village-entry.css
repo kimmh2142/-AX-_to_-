@@ -1,0 +1,20 @@
+/* 씰룩 마을(3D) 들어가기 · 나오기 전환 (김민희 추가) — 색·모양은 준호 앱 값 그대로 */
+.walk3d .isle{font-size:19px;line-height:1}
+#phone{transition:transform 1.5s cubic-bezier(.65,0,.35,1),filter 1.5s cubic-bezier(.65,0,.35,1)}
+#phone.v3dReady{transform:scale(1.06)}
+#phone.v3dZoom{transform:scale(1.6);filter:blur(3px) brightness(1.04)}
+.v3dOverlay{position:fixed;inset:0;z-index:9000;display:flex;justify-content:center;background:transparent;clip-path:circle(75% at 50% 50%)}
+.v3dOverlay iframe{width:100%;max-width:440px;height:100dvh;border:0;display:block;background:#fff;transform-origin:50% 50%}
+.v3dOverlay.waiting{clip-path:circle(0% at 50% 50%);pointer-events:none}
+.v3dOverlay.opening{animation:v3dIrisIn 1.5s cubic-bezier(.65,0,.35,1) both}
+.v3dOverlay.opening iframe{animation:v3dDive 1.5s cubic-bezier(.65,0,.35,1) both}
+.v3dOverlay.closing{animation:v3dIrisOut 1.5s cubic-bezier(.65,0,.35,1) both;pointer-events:none}
+.v3dOverlay.closing iframe{animation:v3dDive 1.5s cubic-bezier(.65,0,.35,1) reverse both}
+.v3dOverlay.sky{background:linear-gradient(#edf6ff,#dcecfb)}
+@keyframes v3dIrisIn{from{clip-path:circle(0% at 50% 50%)}to{clip-path:circle(75% at 50% 50%)}}
+@keyframes v3dIrisOut{from{clip-path:circle(75% at 50% 50%)}to{clip-path:circle(0% at 50% 50%)}}
+@keyframes v3dDive{from{transform:scale(.82)}to{transform:scale(1)}}
+.v3dCap{position:fixed;z-index:9002;left:50%;bottom:calc(160px + env(safe-area-inset-bottom));transform:translateX(-50%);margin:0;padding:13px 17px;width:max-content;max-width:90%;color:white;background:#163e43;border-radius:14px;font-weight:700;pointer-events:none;box-shadow:0 4px 15px #00194d55}
+.tapRing{position:fixed;z-index:9003;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;border:3px solid #fff;background:#2378ed59;box-shadow:0 0 0 2px #1459d480;pointer-events:none;animation:tapRing .6s ease-out forwards}
+@keyframes tapRing{from{transform:scale(.4)}to{transform:scale(1.5);opacity:0}}
+.walk3d.pressed{transform:scale(.96)}

@@ -11,9 +11,6 @@
 .vhint{font-size:13px;color:#476284;margin:10px 2px 14px;line-height:1.5}
 .vrow{gap:8px;margin-top:12px}
 .vrow button{flex:1;font-size:14px}
-.v3dOverlay{position:fixed;inset:0;z-index:9000;background:#fff;display:flex;justify-content:center}
-.v3dOverlay iframe{width:100%;max-width:440px;height:100dvh;border:0;display:block}
-.v3dClose{position:fixed;z-index:9001;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));background:#13254acc;color:#fff;border-radius:30px;padding:8px 16px;min-height:0;font-size:13px;backdrop-filter:blur(6px)}
 /* 광장: 이번 주 태그 친구들 게시판 */
 .board .sub{font-size:13px;color:#476284;margin:4px 0 12px}
 .tagFriends{display:grid;gap:9px}

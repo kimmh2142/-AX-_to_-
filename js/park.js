@@ -112,7 +112,7 @@ function home() {
           `<button class="pin" style="left:${x}%;top:${y}%" onclick="go('${k}')"><b>${i + 1}</b>${t}${k === "star" && !S.star ? " 🔒" : ""}</button>`,
       )
       .join("")}</div></div>
- <button class="wide primary walk3d" onclick="enter3d('village3d')">${icon("paw-print")} 3D 마을로 걸어 들어가기</button>
+ <button class="wide primary walk3d" id="enterVillage" onclick="enterVillage()"><span class="isle" aria-hidden="true">🏝️</span> 씰룩 마을 들어가기</button>
  <p class="vhint">번호를 눌러 장소로 가거나, 3D 마을에서 ${esc(S.name)}와 직접 걸어 보세요. 지도는 좌우로 밀 수 있어요.</p>
  <button class="brief" onclick="go('report')"><span>${icon("paw-print")}</span><div><small>${esc(S.name)}의 하루 · Lv.${1 + Math.floor(S.rounds.length / 3)}</small><b id="today"></b></div>${icon("chevron-right")}</button>
  <div class="row vrow"><button onclick="showVillageDemo()">▶ 마을 시연 <small>1:44</small></button><button onclick="go('gate')">마을 입구 · 태그 등록 ›</button></div>`;
@@ -123,14 +123,7 @@ function home() {
 function park() {
   home();
 }
-/* 3D 씰룩 마을(김민희 버전)을 village/ 폴더에서 전체 화면으로 열어요 */
-function enter3d(hash) {
-  const box = document.createElement("div");
-  box.className = "v3dOverlay";
-  box.innerHTML = `<iframe src="village/index.html#${hash}" title="3D 씰룩 마을" allow="autoplay; fullscreen"></iframe><button class="v3dClose" aria-label="SEALOOK ON으로 돌아가기">✕ 닫기</button>`;
-  box.querySelector("button").onclick = () => box.remove();
-  document.body.append(box);
-}
+/* 3D 씰룩 마을 들어가기·나오기 전환은 js/village-entry.js */
 function showVillageDemo() {
   popup(
     "씰룩 마을 시연",
